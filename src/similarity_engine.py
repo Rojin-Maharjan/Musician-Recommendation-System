@@ -2,6 +2,7 @@ import pickle
 import pandas as pd
 from sklearn.metrics.pairwise import cosine_similarity
 
+all_results = []
 # Load artist data
 artist_data = pd.read_csv(
     "data/processed/artist_profiles.csv"
@@ -15,25 +16,6 @@ with open(
     final_features = pickle.load(f)
 
 print("Data Loaded Successfully")
-
-matches = artist_data[
-    artist_data['artists'].str.lower() == 'ed sheeran'
-]
-
-print(matches)
-
-for artist in [
-    'ed sheeran',
-    'prem',
-    'lilas ikuta'
-]:
-
-    result = artist_data[
-        artist_data['artists'].str.lower() == artist
-    ]
-
-    print("\n", artist)
-    print(result[['track_genre']])
 
 def recommend_artists(
     artist_name,
@@ -65,13 +47,17 @@ def recommend_artists(
     )
 
     recommendations = []
-
+    
+    
     for idx in similar_indices:
 
         if idx != artist_index:
 
             recommendations.append(
-                artist_data.iloc[idx]['artists']
+                {
+                    "artist": artist_data.iloc[idx]['artists'],
+                    "similarity": similarity_scores[idx] * 100
+                }
             )
 
         if len(recommendations) == top_n:
@@ -82,26 +68,29 @@ def recommend_artists(
         f"{artist_name}:"
     )
 
-    for i, artist in enumerate(
-        recommendations,
-        start=1
+    for i, rec in enumerate(
+    recommendations,
+    start=1
     ):
         print(
-            f"{i}. {artist}"
+            f"{i}. {rec['artist']} "
+            f"(Score: {rec['similarity']:.2f}%)"
         )
 
 # Test
-print(
-    artist_data[
-        artist_data['artists']
-        .str.contains(
-            "ed sheeran",
-            case=False,
-            na=False
-        )
-    ]['artists']
-)
+test_artists = [
+    "ed sheeran",
+    "taylor swift",
+    "drake",
+    "imagine dragons",
+    "the weeknd"
+]
 
-recommend_artists(
-    "ed sheeran"
-)
+for artist in test_artists:
+
+    print("\n" + "=" * 60)
+
+    recommend_artists(
+        artist,
+        top_n=5
+    )

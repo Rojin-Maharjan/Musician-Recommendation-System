@@ -7,3 +7,9 @@ print(df.shape)
 
 print("\nColumns:")
 print(df.columns.tolist())
+
+print("\nFirst 5 Rows (Head):")
+print(df.head())
+
+print("\nLast 5 Rows (Tail):")
+print(df.tail())

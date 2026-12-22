@@ -204,33 +204,88 @@ plt.savefig(
 plt.show()
 plt.close()
 
-# Feature Importance (Variability Analysis)
+# ==========================================
+# FEATURE IMPORTANCE (NORMALIZED VARIABILITY)
+# ==========================================
 
 artist_data = pd.read_csv(
     "data/processed/artist_profiles.csv"
 )
 
-feature_importance = artist_data[
-    [
-        'danceability',
-        'energy',
-        'loudness',
-        'acousticness',
-        'instrumentalness',
-        'valence',
-        'tempo'
-    ]
-].std().sort_values(ascending=False)
+audio_features = [
+    'danceability',
+    'energy',
+    'loudness',
+    'acousticness',
+    'instrumentalness',
+    'valence',
+    'tempo'
+]
 
-plt.figure(figsize=(10,6))
+# Extract audio features
+feature_data = artist_data[audio_features].copy()
 
-feature_importance.plot(kind='bar')
+# Convert values to numeric
+feature_data = feature_data.apply(
+    pd.to_numeric,
+    errors='coerce'
+)
+
+# Remove missing values
+feature_data = feature_data.dropna()
+
+# Normalize each feature using Min-Max normalization
+normalized_features = (
+    feature_data - feature_data.min()
+) / (
+    feature_data.max() - feature_data.min()
+)
+
+# Calculate standard deviation after normalization
+feature_importance = (
+    normalized_features.std()
+    .sort_values(ascending=False)
+)
+
+# Create visualization
+plt.figure(figsize=(11, 6))
+
+bars = plt.bar(
+    feature_importance.index,
+    feature_importance.values
+)
+
+# Add values above bars
+for bar in bars:
+
+    height = bar.get_height()
+
+    plt.text(
+        bar.get_x() + bar.get_width() / 2,
+        height,
+        f'{height:.3f}',
+        ha='center',
+        va='bottom',
+        fontsize=10
+    )
 
 plt.title(
-    "Feature Importance Based on Variability"
+    "Relative Variability of Audio Features",
+    fontsize=16,
+    pad=20
 )
-plt.xlabel("Audio Features")
-plt.ylabel("Standard Deviation")
+
+plt.xlabel(
+    "Audio Features",
+    fontsize=12
+)
+
+plt.ylabel(
+    "Normalized Standard Deviation",
+    fontsize=12
+)
+
+plt.xticks(rotation=30)
 
 plt.tight_layout()
 
@@ -242,34 +297,6 @@ plt.savefig(
 
 plt.show()
 
-
-labels = [
-    'Original Dataset',
-    'After Cleaning'
-]
-
-values = [
-    114000,
-    113549
-]
-
-plt.figure(figsize=(8,5))
-
-plt.bar(labels, values)
-
-plt.title(
-    "Dataset Size Before and After Preprocessing"
-)
-plt.ylabel("Number of Records")
-
-plt.tight_layout()
-
-plt.savefig(
-    "visualizations/preprocessing_comparison.png",
-    dpi=300,
-    bbox_inches="tight"
-)
-
-plt.show()
+plt.close()
 
 print("\nAll visualizations saved successfully in the 'visualizations' folder.")

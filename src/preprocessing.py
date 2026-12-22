@@ -21,8 +21,22 @@ print(df.shape)
 print("\nMissing Values:")
 print(df.isnull().sum())
 
-# Remove rows with missing artist names
-df.dropna(subset=['artists'], inplace=True)
+# Handle Missing Values
+
+df['artists'] = df['artists'].fillna(
+    df['artists'].mode()[0]
+)
+
+df['album_name'] = df['album_name'].fillna(
+    df['album_name'].mode()[0]
+)
+
+df['track_name'] = df['track_name'].fillna(
+    df['track_name'].mode()[0]
+)
+
+print("\nMissing Values After Imputation:")
+print(df.isnull().sum())
 
 # Check for Duplicates
 duplicates = df.duplicated().sum()

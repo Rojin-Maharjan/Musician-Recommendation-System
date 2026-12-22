@@ -1,0 +1,13 @@
+metric,value
+Total Test Artists,12202.0
+Successfully Evaluated Artists,12202.0
+Total Recommendations Generated,61010.0
+Relevant Recommendations,58485.0
+Irrelevant Recommendations,2525.0
+Overall Recommendation Precision,95.86133420750697
+Average Precision@5,95.86133420750697
+Average Recall@5,1.6273681774471263
+Average F1@5,3.184987510731553
+Mean Average Precision@5,95.36791782767854
+Average NDCG@5,96.19863397692654
+Hit Rate@5,98.91001475168005
